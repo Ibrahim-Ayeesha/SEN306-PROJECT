@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResolvEd — Student Complaint Portal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sidebar-bg: #0f1117;
+    --sidebar-text: #e2e4ea;
+    --sidebar-muted: #8b8fa8;
+    --sidebar-hover: #1c1f2e;
+    --sidebar-active: #1e2235;
+    --accent: #4f6ef7;
+    --accent-light: rgba(79,110,247,0.12);
+    --accent-glow: rgba(79,110,247,0.25);
+    --success: #22c97e;
+    --warning: #f5a623;
+    --danger: #f05252;
+    --surface: #ffffff;
+    --surface-alt: #f8f9fc;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1d2e;
+    --text-muted: #6b7280;
+    --radius: 10px;
+  }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #e8eaf2;
+    color: var(--text);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 1100px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.18);
+    border: 1px solid rgba(0,0,0,0.1);
+  }
+
+  /* ── LOGIN ── */
+  .login-screen {
+    display: flex;
+    height: 620px;
+    background: var(--sidebar-bg);
+  }
+  .login-left {
+    width: 280px;
+    flex-shrink: 0;
+    padding: 48px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .login-brand { margin-bottom: 36px; }
+  .login-logo {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+  }
+  .login-logo i { font-size: 22px; color: #fff; }
+  .login-brand-name { font-size: 20px; font-weight: 700; color: var(--sidebar-text); }
+  .login-brand-sub { font-size: 11px; color: var(--sidebar-muted); margin-top: 3px; letter-spacing: 0.3px; }
+  .login-tagline { font-size: 13px; color: var(--sidebar-muted); line-height: 1.7; }
+  .login-right {
+    flex: 1;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+  .login-card { width: 100%; max-width: 360px; }
+  .login-title { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+  .reg-link { margin-top: 14px; text-align: center; font-size: 12px; color: var(--text-muted); }
+  .reg-link a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  .reg-link a:hover { text-decoration: underline; }
+
+  /* ── REGISTRATION ── */
+  .reg-screen {
+    display: none;
+    height: 620px;
+    background: var(--sidebar-bg);
+  }
+  .reg-left {
+    width: 280px;
+    flex-shrink: 0;
+    padding: 48px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+  .reg-steps { display: flex; flex-direction: column; gap: 0; margin-top: 32px; }
+  .reg-step { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; position: relative; }
+  .reg-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 13px; top: 34px;
+    width: 2px; height: calc(100% - 14px);
+    background: rgba(255,255,255,0.08);
+  }
+  .step-dot {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+    color: var(--sidebar-muted);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    position: relative; z-index: 1;
+  }
+  .step-dot.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .step-dot.done { background: var(--success); color: #fff; border-color: var(--success); }
+  .step-info { padding-top: 3px; }
+  .step-title { font-size: 12px; font-weight: 500; color: var(--sidebar-text); }
+  .step-sub { font-size: 11px; color: var(--sidebar-muted); margin-top: 1px; }
+  .reg-right {
+    flex: 1;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    overflow-y: auto;
+  }
+  .reg-card { width: 100%; max-width: 400px; }
+  .reg-title { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .reg-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+  .reg-step-panel { display: none; }
+  .reg-step-panel.active { display: block; }
+
+  /* ── APP SHELL ── */
+  .app {
+    display: none;
+    height: 620px;
+  }
+  .app.visible { display: flex; }
+  .sidebar {
+    width: 224px;
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-logo {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-icon i { font-size: 15px; color: #fff; }
+  .logo-name { font-size: 13px; font-weight: 600; color: var(--sidebar-text); line-height: 1.2; }
+  .logo-sub { font-size: 10px; color: var(--sidebar-muted); }
+  .sidebar-nav { flex: 1; padding: 8px 0; overflow-y: auto; }
+  .nav-section-label {
+    padding: 10px 16px 4px;
+    font-size: 9px; font-weight: 600;
+    color: var(--sidebar-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px;
+    cursor: pointer;
+    color: var(--sidebar-muted);
+    font-size: 13px;
+    border-left: 2px solid transparent;
+    transition: background 0.12s;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: var(--sidebar-text); }
+  .nav-item.active { background: var(--sidebar-active); color: var(--sidebar-text); border-left-color: var(--accent); }
+  .nav-item i { font-size: 16px; width: 18px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent); color: #fff;
+    font-size: 10px; padding: 1px 6px;
+    border-radius: 10px; font-weight: 600;
+  }
+  .nav-badge.warn { background: var(--warning); }
+  .sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .user-card { display: flex; align-items: center; gap: 9px; }
+  .user-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    color: #fff; flex-shrink: 0;
+  }
+  .user-name { font-size: 12px; font-weight: 500; color: var(--sidebar-text); }
+  .user-role-tag { font-size: 10px; color: var(--sidebar-muted); }
+  .logout-btn {
+    margin-left: auto;
+    background: none; border: none;
+    cursor: pointer;
+    color: var(--sidebar-muted);
+    font-size: 17px; padding: 2px;
+    transition: color 0.12s;
+  }
+  .logout-btn:hover { color: var(--sidebar-text); }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .header {
+    height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 20px; gap: 10px;
+    flex-shrink: 0;
+  }
+  .page-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .page-subtitle { font-size: 12px; color: var(--text-muted); }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .content { flex: 1; overflow-y: auto; padding: 20px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── SHARED COMPONENTS ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--surface-alt); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #3d5ce6; border-color: #3d5ce6; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  .form-row { margin-bottom: 15px; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 5px; display: block; }
+  .req { color: var(--danger); }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    font-family: inherit;
+    transition: border-color 0.12s;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .form-textarea { resize: vertical; min-height: 90px; }
+  .form-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+  .stats-grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .stat-label i { font-size: 14px; }
+  .stat-val { font-size: 24px; font-weight: 600; color: var(--text); margin: 6px 0 4px; line-height: 1; }
+  .stat-delta { font-size: 11px; color: var(--text-muted); }
+  .stat-delta.up { color: var(--success); }
+  .stat-delta.warn { color: var(--warning); }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .table-filters { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-pill {
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-muted);
+    transition: all 0.12s;
+  }
+  .filter-pill.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-muted);
+    padding: 9px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+  }
+  td { font-size: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface-alt); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
+  .badge-open { background: rgba(79,110,247,0.1); color: #3d5ce6; }
+  .badge-progress { background: rgba(245,166,35,0.12); color: #c97d10; }
+  .badge-resolved { background: rgba(34,201,126,0.12); color: #16a367; }
+  .badge-closed { background: rgba(107,114,128,0.1); color: #6b7280; }
+  .badge-high { background: rgba(240,82,82,0.1); color: #c0392b; }
+  .badge-med { background: rgba(245,166,35,0.1); color: #c97d10; }
+  .badge-low { background: rgba(34,201,126,0.1); color: #16a367; }
+  .badge-staff { background: rgba(79,110,247,0.1); color: #3d5ce6; }
+  .badge-superadmin { background: rgba(245,166,35,0.1); color: #c97d10; }
+
+  .dept-tag {
+    display: inline-block;
+    padding: 2px 7px; border-radius: 4px;
+    font-size: 10px; font-weight: 500;
+    background: var(--surface-alt); color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .complaint-list { display: flex; flex-direction: column; gap: 10px; }
+  .complaint-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .complaint-card:hover { border-color: var(--accent); }
+  .cc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .cc-subject { font-size: 13px; font-weight: 500; color: var(--text); }
+  .cc-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cc-date { font-size: 11px; color: var(--text-muted); }
+  .cc-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 6px; }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    max-width: 580px;
+  }
+  .anon-notice {
+    background: var(--accent-light);
+    border: 1px solid rgba(79,110,247,0.2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex; gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .anon-notice i { font-size: 16px; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+  .anon-notice p { font-size: 12px; color: #3d5ce6; line-height: 1.5; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .detail-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .detail-header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+  .detail-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .detail-body { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 14px; }
+  .status-selector { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .status-btn {
+    padding: 5px 11px; border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-muted);
+    transition: all 0.12s; font-family: inherit;
+  }
+  .status-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .notes-area {
+    width: 100%; padding: 8px 11px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 12px; font-family: inherit;
+    color: var(--text); background: var(--surface);
+    resize: vertical; min-height: 72px; outline: none;
+  }
+  .notes-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .staff-note-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; color: var(--warning);
+    background: rgba(245,166,35,0.1);
+    padding: 2px 7px; border-radius: 4px; margin-bottom: 8px;
+  }
+
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .chart-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .bar-chart { display: flex; flex-direction: column; gap: 8px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; }
+  .bar-label { font-size: 11px; color: var(--text-muted); width: 80px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; height: 10px; background: var(--surface-alt); border-radius: 5px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 5px; background: var(--accent); }
+  .bar-val { font-size: 11px; color: var(--text-muted); width: 26px; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 7px; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text-muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .breadcrumb-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 11px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 4px;
+    margin-bottom: 12px; padding: 0; font-family: inherit;
+  }
+  .breadcrumb-btn:hover { color: var(--accent); }
+
+  .dept-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+
+  .password-strength { height: 4px; border-radius: 2px; background: var(--surface-alt); margin-top: 6px; overflow: hidden; }
+  .password-strength-bar { height: 100%; border-radius: 2px; width: 0; transition: all 0.3s; }
+
+  .success-screen {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 20px;
+  }
+  .success-icon {
+    width: 60px; height: 60px;
+    background: rgba(34,201,126,0.12);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .success-icon i { font-size: 28px; color: var(--success); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: #1a1d2e; color: #e2e4ea;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 9px;
+    opacity: 0; transition: opacity 0.2s;
+    pointer-events: none; z-index: 999;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .toast.show { opacity: 1; }
+  .toast i { color: var(--success); font-size: 16px; }
+
+  /* ── MODAL (create staff / add department) ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,17,23,0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 380px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.25);
+  }
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+  .modal-body .form-row:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════ -->
+<div class="shell">
+
+<div class="login-screen" id="login-screen">
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="login-logo"><i class="ti ti-shield-check"></i></div>
+      <div class="login-brand-name">ResolvEd</div>
+      <div class="login-brand-sub">Student Complaint Portal</div>
+    </div>
+    <div class="login-tagline">A transparent system for raising and resolving campus grievances — with full student anonymity guaranteed.</div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <div class="login-title">Sign in</div>
+      <div class="login-sub">Enter your credentials</div>
+      <div class="form-row">
+        <label class="form-label">Email or Matric NO.</label>
+        <input class="form-input" type="text" id="login-identifier" placeholder="e.g. 23/01SEN001 or staff@uni.edu.ng" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="login-password" placeholder="••••••••" />
+      </div>
+      <div id="login-error" style="display:none;font-size:12px;color:var(--danger);margin-bottom:10px;"></div>
+      <button class="btn btn-primary btn-full" id="login-submit-btn" style="padding:10px;" onclick="handleLogin()">Sign in</button>
+      <div class="reg-link">Don't have an account? <a onclick="showScreen('reg-screen')">Register here</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     REGISTRATION SCREEN
+══════════════════════════════════════════ -->
+<div class="reg-screen" id="reg-screen" style="display:none; height:620px; background:var(--sidebar-bg); flex-direction: row;">
+  <div class="reg-left">
+    <div class="login-brand">
+      <div class="login-logo"><i class="ti ti-shield-check"></i></div>
+      <div class="login-brand-name">ResolvEd</div>
+      <div class="login-brand-sub">Student Complaint Portal</div>
+    </div>
+    <div class="reg-steps" id="reg-steps">
+      <div class="reg-step">
+        <div class="step-dot active" id="dot-1">1</div>
+        <div class="step-info">
+          <div class="step-title">Personal details</div>
+          <div class="step-sub">Name and Matric NO.</div>
+        </div>
+      </div>
+      <div class="reg-step">
+        <div class="step-dot" id="dot-2">2</div>
+        <div class="step-info">
+          <div class="step-title">Account credentials</div>
+          <div class="step-sub">Email and password</div>
+        </div>
+      </div>
+      <div class="reg-step">
+        <div class="step-dot" id="dot-3">3</div>
+        <div class="step-info">
+          <div class="step-title">Confirmation</div>
+          <div class="step-sub">Review and submit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="reg-right">
+    <div class="reg-card">
+
+      <!-- Step 1 -->
+      <div class="reg-step-panel active" id="reg-panel-1">
+        <div class="reg-title">Personal details</div>
+        <div class="reg-sub">Step 1 of 3 — tell us who you are</div>
+        <div class="form-row-2">
+          <div>
+            <label class="form-label">First name <span class="req">*</span></label>
+            <input class="form-input" type="text" id="reg-fname" placeholder="e.g. Aisha" />
+          </div>
+          <div>
+            <label class="form-label">Last name <span class="req">*</span></label>
+            <input class="form-input" type="text" id="reg-lname" placeholder="e.g. Okonkwo" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Matric NO. <span class="req">*</span></label>
+          <input class="form-input" type="text" id="reg-studentid" placeholder="e.g. 23/01SEN001" />
+          <div class="form-hint"><i class="ti ti-info-circle"></i> As shown on your admission letter.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Faculty <span class="req">*</span></label>
+          <select class="form-select" id="reg-faculty">
+            <option value="">Select your faculty</option>
+            <option>Faculty of Computing Engineering and Technology</option>
+            <option>Faculty of Natural and Applied Sciences</option>
+            <option>Faculty of Law</option>
+            <option>Faculty of Medicine</option>
+            <option>Faculty of Management and Social Sciences</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Department <span class="req">*</span></label>
+          <input class="form-input" type="text" id="reg-acaddept" placeholder="e.g. Computer Science" />
+        </div>
+        <div class="form-row">
+          <label class="form-label">Level <span class="req">*</span></label>
+          <select class="form-select" id="reg-level">
+            <option value="">Select level</option>
+            <option>100 Level</option>
+            <option>200 Level</option>
+            <option>300 Level</option>
+            <option>400 Level</option>
+            <option>500 Level</option>
+            <option>Postgraduate</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" style="padding:10px;" onclick="regNext(1)">Continue <i class="ti ti-arrow-right"></i></button>
+        <div class="reg-link" style="margin-top:12px;">Already have an account? <a onclick="showScreen('login-screen')">Sign in</a></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="reg-step-panel" id="reg-panel-2">
+        <div class="reg-title">Account credentials</div>
+        <div class="reg-sub">Step 2 of 3 — secure your account</div>
+        <div class="form-row">
+          <label class="form-label">Email address <span class="req">*</span></label>
+          <input class="form-input" type="email" id="reg-email" placeholder="e.g. aisha.okonkwo@uni.edu.ng" />
+          <div class="form-hint"><i class="ti ti-info-circle"></i> Use your institutional email if available.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Username <span class="req">*</span></label>
+          <input class="form-input" type="text" id="reg-username" placeholder="e.g. aisha.okonkwo" />
+        </div>
+        <div class="form-row">
+          <label class="form-label">Password <span class="req">*</span></label>
+          <input class="form-input" type="password" id="reg-password" placeholder="At least 8 characters" oninput="checkPassword(this.value)" />
+          <div class="password-strength"><div class="password-strength-bar" id="strength-bar"></div></div>
+          <div class="form-hint" id="strength-label"><i class="ti ti-lock"></i> Min. 8 characters, one number, one uppercase.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Confirm password <span class="req">*</span></label>
+          <input class="form-input" type="password" id="reg-confirm" placeholder="Re-enter password" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" style="flex:1;justify-content:center;" onclick="regBack(2)"><i class="ti ti-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" style="flex:2;justify-content:center;" onclick="regNext(2)">Continue <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="reg-step-panel" id="reg-panel-3">
+        <div class="reg-title">Review and confirm</div>
+        <div class="reg-sub">Step 3 of 3 — check your details</div>
+        <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;">Full name</div><div style="font-size:13px;font-weight:500;" id="review-name">—</div></div>
+            <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;">Matric NO.</div><div style="font-size:13px;font-weight:500;" id="review-id">—</div></div>
+            <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;">Faculty</div><div style="font-size:13px;font-weight:500;" id="review-faculty">—</div></div>
+            <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;">Level</div><div style="font-size:13px;font-weight:500;" id="review-level">—</div></div>
+            <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;">Email</div><div style="font-size:13px;font-weight:500;" id="review-email">—</div></div>
+            <div><div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;">Username</div><div style="font-size:13px;font-weight:500;" id="review-username">—</div></div>
+          </div>
+        </div>
+        <div style="background:rgba(34,201,126,0.07);border:1px solid rgba(34,201,126,0.2);border-radius:8px;padding:10px 12px;display:flex;gap:10px;margin-bottom:18px;">
+          <i class="ti ti-shield-lock" style="color:var(--success);font-size:16px;flex-shrink:0;margin-top:1px;"></i>
+          <p style="font-size:12px;color:#16a367;line-height:1.5;">Your identity is protected. Department staff will only see your complaint content, never your personal details.</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" style="flex:1;justify-content:center;" onclick="regBack(3)"><i class="ti ti-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" style="flex:2;justify-content:center;" onclick="regSubmit()"><i class="ti ti-check"></i> Create account</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div class="reg-step-panel" id="reg-panel-4">
+        <div class="success-screen">
+          <div class="success-icon"><i class="ti ti-circle-check"></i></div>
+          <div style="font-size:18px;font-weight:600;color:var(--text);margin-bottom:6px;">Account created!</div>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:24px;">Your student account has been registered. You can now sign in and start filing complaints.</div>
+          <button class="btn btn-primary" style="padding:10px 24px;" onclick="goToAppAfterRegister()"><i class="ti ti-login"></i> Continue to dashboard</button>
+          <div style="margin-top:12px;font-size:12px;color:var(--text-muted);">or <a onclick="showScreen('login-screen')" style="color:var(--accent);cursor:pointer;">go back to login</a></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════════ -->
+<div class="app" id="app-shell">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="ti ti-shield-check"></i></div>
+      <div>
+        <div class="logo-name">ResolvEd</div>
+        <div class="logo-sub">Complaint Portal</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="user-avatar"></div>
+        <div style="flex:1;min-width:0;">
+          <div class="user-name" id="user-name"></div>
+          <div class="user-role-tag" id="user-role-tag"></div>
+        </div>
+        <button class="logout-btn" onclick="logout()" aria-label="Sign out"><i class="ti ti-logout"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="header">
+      <div>
+        <div class="page-title" id="page-title"></div>
+        <div class="page-subtitle" id="page-subtitle"></div>
+      </div>
+      <div class="header-actions" id="header-actions"></div>
+    </div>
+    <div class="content">
+
+      <!-- STUDENT: Dashboard -->
+      <div class="view" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-file-text"></i> Total filed</div><div class="stat-val" id="stat-student-total">—</div><div class="stat-delta up" id="stat-student-total-sub">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-clock"></i> In progress</div><div class="stat-val" id="stat-student-progress">—</div><div class="stat-delta warn">Awaiting response</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-circle-check"></i> Resolved</div><div class="stat-val" id="stat-student-resolved">—</div><div class="stat-delta up" id="stat-student-resolved-sub">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-alert-circle"></i> Open</div><div class="stat-val" id="stat-student-open">—</div><div class="stat-delta warn">Pending review</div></div>
+        </div>
+        <div class="section-header">
+          <div class="section-title">Your complaints</div>
+          <button class="btn btn-primary" onclick="showView('submit')"><i class="ti ti-plus"></i> New complaint</button>
+        </div>
+        <div class="complaint-list" id="student-complaint-list">
+          <div style="font-size:12px;color:var(--text-muted);padding:14px 0;">Loading your complaints…</div>
+        </div>
+      </div>
+
+      <!-- STUDENT: Submit -->
+      <div class="view" id="view-submit">
+        <div class="form-card">
+          <div class="anon-notice">
+            <i class="ti ti-shield-lock"></i>
+            <p>Your identity is protected. Department staff will not see your name, email, or Matric NO. — only your complaint content.</p>
+          </div>
+          <div class="form-row"><label class="form-label">Subject <span class="req">*</span></label><input class="form-input" type="text" id="complaint-subject" placeholder="Brief title of your complaint" /></div>
+          <div class="form-row"><label class="form-label">Department <span class="req">*</span></label>
+            <select class="form-select" id="complaint-dept">
+              <option value="">Choose a department</option>
+            </select>
+          </div>
+          <div class="form-row"><label class="form-label">Description <span class="req">*</span></label><textarea class="form-textarea" id="complaint-desc" placeholder="Describe your complaint in detail. Include dates, locations, and any relevant context..."></textarea><div class="form-hint"><i class="ti ti-info-circle"></i> Minimum 30 characters.</div></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="showView('dashboard')" style="flex:1;justify-content:center;">Cancel</button>
+            <button class="btn btn-primary" onclick="submitComplaint()" style="flex:2;justify-content:center;"><i class="ti ti-send"></i> Submit complaint</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAFF: Inbox -->
+      <div class="view" id="view-staff-inbox">
+        <div class="stats-grid-3">
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-inbox"></i> Assigned to department</div><div class="stat-val" id="stat-staff-assigned">—</div><div class="stat-delta warn" id="stat-staff-unreviewed">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-clock"></i> In progress</div><div class="stat-val" id="stat-staff-progress">—</div><div class="stat-delta warn" id="stat-staff-avgage">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-circle-check"></i> Resolved this week</div><div class="stat-val" id="stat-staff-resolved">—</div><div class="stat-delta up">&nbsp;</div></div>
+        </div>
+        <div class="section-header"><div class="section-title" id="staff-inbox-title">Department — complaints</div></div>
+        <div class="table-wrap">
+          <div class="table-filters" id="staff-filter-pills">
+            <span class="filter-pill active" data-status="all" onclick="staffFilterClick(this)">All</span>
+            <span class="filter-pill" data-status="open" onclick="staffFilterClick(this)">Open</span>
+            <span class="filter-pill" data-status="in_progress" onclick="staffFilterClick(this)">In Progress</span>
+            <span class="filter-pill" data-status="resolved" onclick="staffFilterClick(this)">Resolved</span>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Subject</th><th>Priority</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody id="staff-inbox-tbody">
+              <tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">Loading complaints…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STAFF: Detail -->
+      <div class="view" id="view-staff-detail">
+        <button class="breadcrumb-btn" onclick="showView('staff-inbox')"><i class="ti ti-arrow-left"></i> Back to inbox</button>
+        <div class="two-col">
+          <div>
+            <div class="detail-panel" style="margin-bottom:14px;">
+              <div class="detail-header">
+                <div class="detail-title" id="detail-title">—</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;" id="detail-badges"></div>
+              </div>
+              <div style="display:flex;gap:12px;margin-bottom:10px;font-size:11px;color:var(--text-muted);"><span><i class="ti ti-calendar"></i> <span id="detail-date">—</span></span><span><i class="ti ti-shield-lock"></i> Student identity hidden</span></div>
+              <div class="detail-body" id="detail-body">—</div>
+            </div>
+            <div class="detail-panel">
+              <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;">Update status</div>
+              <div class="status-selector" id="detail-status-selector">
+                <button class="status-btn" data-status="open" onclick="setStatus(this,'open')">Open</button>
+                <button class="status-btn" data-status="in_progress" onclick="setStatus(this,'in_progress')">In Progress</button>
+                <button class="status-btn" data-status="resolved" onclick="setStatus(this,'resolved')">Resolved</button>
+                <button class="status-btn" data-status="closed" onclick="setStatus(this,'closed')">Closed</button>
+              </div>
+              <button class="btn btn-primary btn-full" onclick="saveStatus()"><i class="ti ti-check"></i> Save status</button>
+            </div>
+          </div>
+          <div class="detail-panel">
+            <div class="staff-note-badge"><i class="ti ti-lock"></i> Internal notes — not visible to students</div>
+            <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:10px;">Resolution notes</div>
+            <div id="detail-notes-list"></div>
+            <textarea class="notes-area" id="new-note-text" placeholder="Add an internal note..."></textarea>
+            <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="saveNote()"><i class="ti ti-check"></i> Save note</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN: Dashboard -->
+      <div class="view" id="view-admin-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-file-text"></i> Total complaints</div><div class="stat-val" id="stat-admin-total">—</div><div class="stat-delta up" id="stat-admin-total-sub">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-clock"></i> Avg resolution</div><div class="stat-val" id="stat-admin-avgres">—</div><div class="stat-delta up">&nbsp;</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-alert-triangle"></i> Overdue (7d+)</div><div class="stat-val" id="stat-admin-overdue">—</div><div class="stat-delta warn">Needs attention</div></div>
+          <div class="stat-card"><div class="stat-label"><i class="ti ti-users"></i> Registered students</div><div class="stat-val" id="stat-admin-students">—</div><div class="stat-delta up">&nbsp;</div></div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Complaints by department</div>
+            <div class="bar-chart" id="admin-dept-bar-chart">
+              <div style="font-size:12px;color:var(--text-muted);">Loading…</div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Status breakdown</div>
+            <div class="donut-wrap">
+              <svg width="100" height="100" viewBox="0 0 36 36" id="admin-status-donut">
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="#eef0f8" stroke-width="3.8"/>
+              </svg>
+              <div class="donut-legend" id="admin-status-legend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="section-header">
+          <div class="section-title">All complaints</div>
+          <div style="display:flex;gap:6px;">
+            <select class="form-select" id="admin-filter-dept" style="width:auto;font-size:11px;padding:5px 8px;" onchange="loadAdminComplaints()"><option value="all">All departments</option></select>
+            <select class="form-select" id="admin-filter-status" style="width:auto;font-size:11px;padding:5px 8px;" onchange="loadAdminComplaints()">
+              <option value="all">All statuses</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Subject</th><th>Student</th><th>Dept</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="admin-complaints-tbody">
+              <tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">Loading complaints…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN: Users -->
+      <div class="view" id="view-admin-users">
+        <div class="section-header"><div class="section-title">Manage users</div><button class="btn btn-primary" onclick="openCreateStaffModal()"><i class="ti ti-plus"></i> Create staff account</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr></thead>
+            <tbody id="admin-users-tbody">
+              <tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">Loading users…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ADMIN: Departments -->
+      <div class="view" id="view-admin-departments">
+        <div class="section-header"><div class="section-title">Departments</div><button class="btn btn-primary" onclick="openCreateDepartmentModal()"><i class="ti ti-plus"></i> Add department</button></div>
+        <div class="dept-cards" id="admin-departments-cards">
+          <div style="font-size:12px;color:var(--text-muted);">Loading departments…</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div><!-- /.shell -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i> <span id="toast-msg"></span></div>
+
+<!-- MODAL (reused for "Create staff account", "Edit staff account", "Add department") -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-title" id="modal-title">—</div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div id="modal-error" style="display:none;font-size:12px;color:var(--danger);margin-top:4px;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;margin-top:16px;">
+      <button class="btn" style="flex:1;justify-content:center;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center;" id="modal-submit-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════
+// API client
+// ════════════════════════════════════════════════════════════════════════
+const API_BASE = '/api';
+
+function getAccessToken() { return localStorage.getItem('resolved_access'); }
+function getRefreshToken() { return localStorage.getItem('resolved_refresh'); }
+function setTokens(access, refresh) {
+  if (access) localStorage.setItem('resolved_access', access);
+  if (refresh) localStorage.setItem('resolved_refresh', refresh);
+}
+function clearTokens() {
+  localStorage.removeItem('resolved_access');
+  localStorage.removeItem('resolved_refresh');
+}
+
+function firstErrorMessage(errors) {
+  if (!errors) return null;
+  for (const key in errors) {
+    const val = errors[key];
+    if (Array.isArray(val) && val.length) return String(val[0]);
+    if (typeof val === 'string') return val;
+  }
+  return null;
+}
+
+async function tryRefreshToken() {
+  const refresh = getRefreshToken();
+  if (!refresh) return false;
+  try {
+    const res = await fetch(API_BASE + '/auth/refresh/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    setTokens(data.access, data.refresh);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function handleSessionExpired() {
+  clearTokens();
+  currentUser = null;
+  document.getElementById('app-shell').classList.remove('visible');
+  document.getElementById('sidebar-nav').innerHTML = '';
+  showScreen('login-screen');
+  showToast('Your session expired. Please sign in again.');
+}
+
+async function apiFetch(path, options = {}, retry = true) {
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+  const token = getAccessToken();
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  const res = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+
+  if (res.status === 401 && retry) {
+    const refreshed = await tryRefreshToken();
+    if (refreshed) return apiFetch(path, options, false);
+    handleSessionExpired();
+    throw new Error('Session expired. Please sign in again.');
+  }
+
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+
+  if (!res.ok) {
+    const msg = (data && (data.detail || firstErrorMessage(data.errors))) || 'Request failed.';
+    throw new Error(msg);
+  }
+  return data;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// Small render helpers
+// ════════════════════════════════════════════════════════════════════════
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function truncate(str, len) {
+  if (!str) return '';
+  return str.length > len ? str.slice(0, len) + '…' : str;
+}
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function statusBadge(status) {
+  const map = {
+    open: ['badge-open', 'Open'],
+    in_progress: ['badge-progress', 'In Progress'],
+    resolved: ['badge-resolved', 'Resolved'],
+    closed: ['badge-closed', 'Closed'],
+  };
+  const [cls, label] = map[status] || ['badge-open', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+function priorityBadge(priority) {
+  const map = { high: ['badge-high', 'High'], medium: ['badge-med', 'Medium'], low: ['badge-low', 'Low'] };
+  const [cls, label] = map[priority] || ['badge-med', priority];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// Session bootstrap / navigation
+// ════════════════════════════════════════════════════════════════════════
+let currentUser = null;
+let allDepartments = [];
+
+const pageTitles = {
+  'dashboard': ['Dashboard', 'Welcome back'],
+  'submit': ['New complaint', 'Your identity will remain anonymous'],
+  'admin-dashboard': ['System Overview', 'Institutional analytics and oversight'],
+  'admin-users': ['Manage users', 'Create and assign staff accounts'],
+  'admin-departments': ['Departments', 'Manage institutional departments'],
+};
+
+document.addEventListener('DOMContentLoaded', bootstrapSession);
+
+async function bootstrapSession() {
+  if (!getAccessToken()) return;
+  try {
+    const user = await apiFetch('/auth/me/');
+    await enterApp(user);
+  } catch (e) {
+    clearTokens();
+  }
+}
+
+function showScreen(id) {
+  ['login-screen', 'reg-screen'].forEach(s => {
+    const el = document.getElementById(s);
+    el.style.display = (s === id) ? 'flex' : 'none';
+  });
+  document.getElementById('app-shell').classList.remove('visible');
+  if (id === 'reg-screen') resetReg();
+}
+
+async function handleLogin() {
+  const identifier = document.getElementById('login-identifier').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errorEl = document.getElementById('login-error');
+  errorEl.style.display = 'none';
+  if (!identifier || !password) {
+    errorEl.textContent = 'Please enter your credentials.';
+    errorEl.style.display = 'block';
+    return;
+  }
+  const btn = document.getElementById('login-submit-btn');
+  btn.disabled = true;
+  try {
+    const res = await fetch(API_BASE + '/auth/login/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || firstErrorMessage(data.errors) || 'Could not sign in.');
+    setTokens(data.access, data.refresh);
+    await enterApp(data.user);
+  } catch (err) {
+    errorEl.textContent = err.message;
+    errorEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function enterApp(user) {
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('reg-screen').style.display = 'none';
+  document.getElementById('app-shell').classList.add('visible');
+  document.getElementById('user-name').textContent = user.name;
+  document.getElementById('user-role-tag').textContent = user.tag;
+  const av = document.getElementById('user-avatar');
+  av.textContent = user.initials;
+  av.style.background = user.role === 'admin' ? '#f5a623' : (user.role === 'staff' ? '#22c97e' : '#4f6ef7');
+  buildNavForRole(user);
+  await loadDepartments();
+  const defaultView = user.role === 'student' ? 'dashboard' : (user.role === 'staff' ? 'staff-inbox' : 'admin-dashboard');
+  showView(defaultView);
+}
+
+function buildNavForRole(user) {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = '';
+  let sections = [];
+  let headerAction = '';
+  if (user.role === 'student') {
+    sections = [{ label: 'Main', items: [
+      { icon: 'ti-layout-dashboard', label: 'Dashboard', view: 'dashboard' },
+      { icon: 'ti-send', label: 'New complaint', view: 'submit' },
+    ] }];
+    headerAction = '<button class="btn btn-primary" onclick="showView(\'submit\')"><i class="ti ti-plus"></i> New complaint</button>';
+  } else if (user.role === 'staff') {
+    sections = [{ label: user.department || 'Department', items: [
+      { icon: 'ti-inbox', label: 'Complaint inbox', view: 'staff-inbox' },
+    ] }];
+  } else {
+    sections = [
+      { label: 'Overview', items: [{ icon: 'ti-layout-dashboard', label: 'Dashboard', view: 'admin-dashboard' }] },
+      { label: 'Management', items: [
+        { icon: 'ti-users', label: 'Users', view: 'admin-users' },
+        { icon: 'ti-building-community', label: 'Departments', view: 'admin-departments' },
+      ] },
+    ];
+  }
+  sections.forEach(section => {
+    const sec = document.createElement('div');
+    sec.innerHTML = `<div class="nav-section-label">${escapeHtml(section.label)}</div>`;
+    section.items.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'nav-item';
+      el.dataset.view = item.view;
+      el.innerHTML = `<i class="ti ${item.icon}"></i>${escapeHtml(item.label)}`;
+      el.onclick = () => showView(item.view);
+      sec.appendChild(el);
+    });
+    nav.appendChild(sec);
+  });
+  document.getElementById('header-actions').innerHTML = headerAction;
+}
+
+function showView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + view);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+  if (pageTitles[view]) {
+    document.getElementById('page-title').textContent = pageTitles[view][0];
+    document.getElementById('page-subtitle').textContent = pageTitles[view][1];
+  }
+  if (view === 'dashboard') loadStudentDashboard();
+  if (view === 'submit') populateComplaintDeptSelect();
+  if (view === 'staff-inbox') loadStaffInbox();
+  if (view === 'admin-dashboard') loadAdminDashboard();
+  if (view === 'admin-users') loadAdminUsers();
+  if (view === 'admin-departments') loadAdminDepartments();
+}
+
+async function logout() {
+  const refresh = getRefreshToken();
+  const access = getAccessToken();
+  try {
+    await fetch(API_BASE + '/auth/logout/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + access },
+      body: JSON.stringify({ refresh }),
+    });
+  } catch (e) { /* ignore network errors on logout */ }
+  clearTokens();
+  currentUser = null;
+  document.getElementById('app-shell').classList.remove('visible');
+  document.getElementById('sidebar-nav').innerHTML = '';
+  showScreen('login-screen');
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// Departments (shared across student / staff / admin views)
+// ════════════════════════════════════════════════════════════════════════
+async function loadDepartments() {
+  try {
+    allDepartments = await apiFetch('/departments/');
+  } catch (e) {
+    allDepartments = [];
+  }
+}
+
+function populateComplaintDeptSelect() {
+  const sel = document.getElementById('complaint-dept');
+  sel.innerHTML = '<option value="">Choose a department</option>' +
+    allDepartments.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STUDENT: dashboard + complaint submission
+// ════════════════════════════════════════════════════════════════════════
+async function loadStudentDashboard() {
+  document.getElementById('page-subtitle').textContent = `Welcome back, ${currentUser.name.split(' ')[0]}`;
+  try {
+    const stats = await apiFetch('/dashboard/student/');
+    document.getElementById('stat-student-total').textContent = stats.total_filed;
+    document.getElementById('stat-student-total-sub').textContent = stats.filed_this_month ? `↑ ${stats.filed_this_month} this month` : '\u00a0';
+    document.getElementById('stat-student-progress').textContent = stats.in_progress;
+    document.getElementById('stat-student-resolved').textContent = stats.resolved;
+    document.getElementById('stat-student-resolved-sub').textContent = stats.avg_resolution_days != null ? `Avg ${stats.avg_resolution_days} days` : '\u00a0';
+    document.getElementById('stat-student-open').textContent = stats.open;
+  } catch (e) { /* leave placeholders */ }
+
+  const list = document.getElementById('student-complaint-list');
+  list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:14px 0;">Loading your complaints…</div>';
+  try {
+    const complaints = await apiFetch('/complaints/');
+    if (!complaints.length) {
+      list.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:14px 0;">You haven\'t filed any complaints yet.</div>';
+      return;
+    }
+    list.innerHTML = complaints.map(renderStudentComplaintCard).join('');
+  } catch (e) {
+    list.innerHTML = `<div style="font-size:12px;color:var(--danger);padding:14px 0;">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderStudentComplaintCard(c) {
+  return `<div class="complaint-card"><div class="cc-top"><div class="cc-subject">${escapeHtml(c.subject)}</div>${statusBadge(c.status)}</div><div class="cc-meta"><span class="dept-tag">${escapeHtml(c.department)}</span><span class="cc-date">${formatDate(c.created_at)}</span></div><div class="cc-desc">${escapeHtml(truncate(c.description, 140))}</div></div>`;
+}
+
+async function submitComplaint() {
+  const subj = document.getElementById('complaint-subject').value.trim();
+  const dept = document.getElementById('complaint-dept').value;
+  const desc = document.getElementById('complaint-desc').value.trim();
+  if (!subj || !dept || desc.length < 30) {
+    showToast(subj && dept ? 'Description must be at least 30 characters' : 'Please fill in all fields');
+    return;
+  }
+  try {
+    await apiFetch('/complaints/', {
+      method: 'POST',
+      body: JSON.stringify({ subject: subj, department_id: dept, description: desc }),
+    });
+    document.getElementById('complaint-subject').value = '';
+    document.getElementById('complaint-dept').value = '';
+    document.getElementById('complaint-desc').value = '';
+    showToast('Complaint submitted anonymously');
+    setTimeout(() => showView('dashboard'), 700);
+  } catch (err) {
+    showToast(err.message || 'Could not submit complaint');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STAFF: inbox + complaint detail
+// ════════════════════════════════════════════════════════════════════════
+let currentStaffFilter = 'all';
+let currentComplaintId = null;
+let pendingStatus = null;
+
+async function loadStaffInbox() {
+  const deptName = currentUser.department || 'Department';
+  document.getElementById('page-title').textContent = `${deptName} Inbox`;
+  document.getElementById('page-subtitle').textContent = 'Manage and resolve assigned complaints';
+  document.getElementById('staff-inbox-title').textContent = `${deptName} — complaints`;
+  try {
+    const stats = await apiFetch('/dashboard/staff/');
+    document.getElementById('stat-staff-assigned').textContent = stats.assigned_total;
+    document.getElementById('stat-staff-unreviewed').textContent = `${stats.unreviewed} unreviewed`;
+    document.getElementById('stat-staff-progress').textContent = stats.in_progress;
+    document.getElementById('stat-staff-avgage').textContent = stats.avg_open_days != null ? `Avg ${stats.avg_open_days}d open` : '\u00a0';
+    document.getElementById('stat-staff-resolved').textContent = stats.resolved_this_week;
+  } catch (e) { /* leave placeholders */ }
+  currentStaffFilter = 'all';
+  document.querySelectorAll('#staff-filter-pills .filter-pill').forEach(p => p.classList.toggle('active', p.dataset.status === 'all'));
+  await loadStaffInboxList();
+}
+
+function staffFilterClick(el) {
+  el.closest('.table-filters').querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  currentStaffFilter = el.dataset.status;
+  loadStaffInboxList();
+}
+
+async function loadStaffInboxList() {
+  const tbody = document.getElementById('staff-inbox-tbody');
+  tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">Loading complaints…</td></tr>';
+  try {
+    const qs = currentStaffFilter !== 'all' ? `?status=${currentStaffFilter}` : '';
+    const complaints = await apiFetch('/complaints/' + qs);
+    if (!complaints.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">No complaints found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = complaints.map(renderStaffInboxRow).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);text-align:center;padding:18px;">${escapeHtml(e.message)}</td></tr>`;
+  }
+}
+
+function renderStaffInboxRow(c) {
+  return `<tr><td style="color:var(--text-muted);">${c.reference}</td><td>${escapeHtml(c.subject)}</td><td>${priorityBadge(c.priority)}</td><td>${statusBadge(c.status)}</td><td style="color:var(--text-muted);">${formatDate(c.created_at)}</td><td><button class="btn" onclick="openStaffDetail(${c.id})" style="padding:4px 9px;font-size:11px;">Review</button></td></tr>`;
+}
+
+async function openStaffDetail(id) {
+  currentComplaintId = id;
+  showView('staff-detail');
+  document.getElementById('detail-title').textContent = 'Loading…';
+  document.getElementById('detail-body').textContent = '';
+  document.getElementById('detail-badges').innerHTML = '';
+  document.getElementById('detail-notes-list').innerHTML = '';
+  try {
+    const c = await apiFetch(`/complaints/${id}/`);
+    document.getElementById('page-title').textContent = `${c.reference} — ${c.subject}`;
+    document.getElementById('page-subtitle').textContent = c.department;
+    document.getElementById('detail-title').textContent = c.subject;
+    document.getElementById('detail-date').textContent = formatDate(c.created_at);
+    document.getElementById('detail-body').textContent = c.description;
+    document.getElementById('detail-badges').innerHTML =
+      statusBadge(c.status) + ` <span class="dept-tag">${escapeHtml(c.department)}</span> ` + priorityBadge(c.priority);
+    pendingStatus = c.status;
+    document.querySelectorAll('#detail-status-selector .status-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.status === c.status);
+    });
+    const notes = await apiFetch(`/complaints/${id}/notes/`);
+    document.getElementById('detail-notes-list').innerHTML = notes.length
+      ? notes.map(renderNote).join('')
+      : '<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">No internal notes yet.</div>';
+    document.getElementById('new-note-text').value = '';
+  } catch (e) {
+    showToast(e.message || 'Could not load complaint.');
+    showView('staff-inbox');
+  }
+}
+
+function renderNote(n) {
+  return `<div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px;"><div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">${escapeHtml(n.author_name)} · ${formatDate(n.created_at)}</div><div style="font-size:12px;color:var(--text);line-height:1.5;">${escapeHtml(n.note)}</div></div>`;
+}
+
+function setStatus(btn, status) {
+  btn.closest('.status-selector').querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  pendingStatus = status;
+}
+
+async function saveStatus() {
+  if (!currentComplaintId || !pendingStatus) return;
+  try {
+    await apiFetch(`/complaints/${currentComplaintId}/status/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: pendingStatus }),
+    });
+    showToast('Status updated');
+  } catch (e) {
+    showToast(e.message || 'Could not update status');
+  }
+}
+
+async function saveNote() {
+  const textEl = document.getElementById('new-note-text');
+  const text = textEl.value.trim();
+  if (!text) { showToast("Note can't be empty"); return; }
+  try {
+    const note = await apiFetch(`/complaints/${currentComplaintId}/notes/`, {
+      method: 'POST',
+      body: JSON.stringify({ note: text }),
+    });
+    const list = document.getElementById('detail-notes-list');
+    if (list.textContent.includes('No internal notes yet')) list.innerHTML = '';
+    list.insertAdjacentHTML('afterbegin', renderNote(note));
+    textEl.value = '';
+    showToast('Note saved');
+  } catch (e) {
+    showToast(e.message || 'Could not save note');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// ADMIN: dashboard, complaints, users, departments
+// ════════════════════════════════════════════════════════════════════════
+async function loadAdminDashboard() {
+  try {
+    const stats = await apiFetch('/dashboard/admin/');
+    document.getElementById('stat-admin-total').textContent = stats.total_complaints;
+    document.getElementById('stat-admin-total-sub').textContent = `↑ ${stats.filed_last_30_days} in last 30 days`;
+    document.getElementById('stat-admin-avgres').textContent = stats.avg_resolution_days != null ? `${stats.avg_resolution_days}d` : '—';
+    document.getElementById('stat-admin-overdue').textContent = stats.overdue;
+    document.getElementById('stat-admin-students').textContent = stats.registered_students.toLocaleString();
+    renderDeptBarChart(stats.by_department);
+    renderStatusDonut(stats.status_breakdown);
+  } catch (e) {
+    showToast(e.message || 'Could not load dashboard');
+  }
+  populateAdminDeptFilter();
+  loadAdminComplaints();
+}
+
+function renderDeptBarChart(rows) {
+  const container = document.getElementById('admin-dept-bar-chart');
+  if (!rows || !rows.length) {
+    container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">No complaints yet.</div>';
+    return;
+  }
+  const max = Math.max(...rows.map(r => r.total));
+  container.innerHTML = rows.map(r => {
+    const pct = max ? Math.round((r.total / max) * 100) : 0;
+    return `<div class="bar-row"><span class="bar-label">${escapeHtml(r.department || 'Unassigned')}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div><span class="bar-val">${r.total}</span></div>`;
+  }).join('');
+}
+
+function renderStatusDonut(breakdown) {
+  const segments = [
+    { key: 'resolved', color: '#22c97e', label: 'Resolved' },
+    { key: 'in_progress', color: '#f5a623', label: 'In Progress' },
+    { key: 'open', color: '#4f6ef7', label: 'Open' },
+    { key: 'closed', color: '#d1d5db', label: 'Closed' },
+  ];
+  const total = segments.reduce((sum, seg) => sum + (breakdown[seg.key] || 0), 0);
+  const svg = document.getElementById('admin-status-donut');
+  let circlesHtml = '<circle cx="18" cy="18" r="15.9" fill="none" stroke="#eef0f8" stroke-width="3.8"/>';
+  if (total > 0) {
+    let cumulative = 0;
+    segments.forEach(seg => {
+      const value = breakdown[seg.key] || 0;
+      const pct = (value / total) * 100;
+      if (pct > 0) {
+        const offset = 25 - cumulative;
+        circlesHtml += `<circle cx="18" cy="18" r="15.9" fill="none" stroke="${seg.color}" stroke-width="3.8" stroke-dasharray="${pct} ${100 - pct}" stroke-dashoffset="${offset}" transform="rotate(-90 18 18)"/>`;
+        cumulative += pct;
+      }
+    });
+  }
+  svg.innerHTML = circlesHtml;
+  document.getElementById('admin-status-legend').innerHTML = segments
+    .map(seg => `<div class="legend-item"><div class="legend-dot" style="background:${seg.color};"></div>${seg.label} — ${breakdown[seg.key] || 0}</div>`)
+    .join('');
+}
+
+function populateAdminDeptFilter() {
+  const sel = document.getElementById('admin-filter-dept');
+  const current = sel.value;
+  sel.innerHTML = '<option value="all">All departments</option>' +
+    allDepartments.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+  if (current) sel.value = current;
+}
+
+async function loadAdminComplaints() {
+  const tbody = document.getElementById('admin-complaints-tbody');
+  tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">Loading complaints…</td></tr>';
+  const dept = document.getElementById('admin-filter-dept').value;
+  const status = document.getElementById('admin-filter-status').value;
+  const params = new URLSearchParams();
+  if (dept && dept !== 'all') params.set('department', dept);
+  if (status && status !== 'all') params.set('status', status);
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  try {
+    const complaints = await apiFetch('/complaints/' + qs);
+    if (!complaints.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">No complaints found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = complaints.map(renderAdminComplaintRow).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);text-align:center;padding:18px;">${escapeHtml(e.message)}</td></tr>`;
+  }
+}
+
+function renderAdminComplaintRow(c) {
+  return `<tr><td style="color:var(--text-muted);">${c.reference}</td><td>${escapeHtml(c.subject)}</td><td style="color:var(--accent);font-weight:500;">${escapeHtml(c.student_name || '—')}</td><td><span class="dept-tag">${escapeHtml(c.department)}</span></td><td>${statusBadge(c.status)}</td><td style="color:var(--text-muted);">${formatDate(c.created_at)}</td></tr>`;
+}
+
+let adminUsersCache = [];
+
+async function loadAdminUsers() {
+  const tbody = document.getElementById('admin-users-tbody');
+  tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">Loading users…</td></tr>';
+  try {
+    adminUsersCache = await apiFetch('/users/');
+    if (!adminUsersCache.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:18px;">No staff accounts yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = adminUsersCache.map(renderAdminUserRow).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger);text-align:center;padding:18px;">${escapeHtml(e.message)}</td></tr>`;
+  }
+}
+
+function renderAdminUserRow(u) {
+  const roleBadge = u.role === 'admin' ? '<span class="badge badge-superadmin">SuperAdmin</span>' : '<span class="badge badge-staff">Dept Staff</span>';
+  const deptTag = u.department ? `<span class="dept-tag">${escapeHtml(u.department)}</span>` : '<span style="color:var(--text-muted);">—</span>';
+  const statusHtml = u.is_active ? '<span class="badge badge-resolved">Active</span>' : '<span class="badge badge-closed">Inactive</span>';
+  const editBtn = u.role === 'staff' ? `<button class="btn" style="padding:3px 8px;font-size:11px;" onclick="openEditStaffModal(${u.id})">Edit</button>` : '';
+  return `<tr><td style="font-weight:500;">${escapeHtml(u.name)}</td><td style="color:var(--text-muted);">${escapeHtml(u.email)}</td><td>${roleBadge}</td><td>${deptTag}</td><td>${statusHtml}</td><td>${editBtn}</td></tr>`;
+}
+
+async function loadAdminDepartments() {
+  const container = document.getElementById('admin-departments-cards');
+  container.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">Loading departments…</div>';
+  try {
+    const depts = await apiFetch('/departments/');
+    allDepartments = depts;
+    let html = depts.map(renderDeptCard).join('');
+    html += `<div class="stat-card" style="cursor:pointer;border:1.5px dashed var(--border);background:transparent;display:flex;align-items:center;justify-content:center;min-height:80px;" onclick="openCreateDepartmentModal()"><div style="text-align:center;color:var(--text-muted);"><i class="ti ti-plus" style="font-size:22px;display:block;margin-bottom:4px;"></i><span style="font-size:12px;">Add department</span></div></div>`;
+    container.innerHTML = html;
+  } catch (e) {
+    container.innerHTML = `<div style="font-size:12px;color:var(--danger);">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderDeptCard(d) {
+  const openColor = d.open_count > 0 ? 'var(--warning)' : 'var(--success)';
+  return `<div class="stat-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><div style="width:32px;height:32px;background:var(--accent-light);border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="ti ${d.icon || 'ti-building'}" style="color:var(--accent);font-size:16px;"></i></div><div style="font-weight:600;font-size:13px;">${escapeHtml(d.name)}</div></div><div style="font-size:11px;color:var(--text-muted);">${d.staff_count} staff · ${d.complaints_count} complaints · <span style="color:${openColor};">${d.open_count} open</span></div></div>`;
+}
+
+// ── Modal (used for "Create staff account" and "Add department") ──────────
+function openModal(title, sub, bodyHtml, onSubmit, submitLabel) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-sub').textContent = sub || '';
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  const errorEl = document.getElementById('modal-error');
+  errorEl.style.display = 'none';
+  const btn = document.getElementById('modal-submit-btn');
+  btn.textContent = submitLabel || 'Save';
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try {
+      await onSubmit();
+    } catch (err) {
+      errorEl.textContent = err.message || 'Something went wrong.';
+      errorEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+
+function openCreateStaffModal() {
+  const deptOptions = allDepartments.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+  const body = `
+    <div class="form-row-2">
+      <div><label class="form-label">First name</label><input class="form-input" id="modal-staff-fname" /></div>
+      <div><label class="form-label">Last name</label><input class="form-input" id="modal-staff-lname" /></div>
+    </div>
+    <div class="form-row"><label class="form-label">Email</label><input class="form-input" type="email" id="modal-staff-email" /></div>
+    <div class="form-row"><label class="form-label">Username</label><input class="form-input" id="modal-staff-username" /></div>
+    <div class="form-row"><label class="form-label">Password</label><input class="form-input" type="password" id="modal-staff-password" placeholder="At least 8 characters" /></div>
+    <div class="form-row"><label class="form-label">Department</label><select class="form-select" id="modal-staff-dept"><option value="">Select department</option>${deptOptions}</select></div>
+  `;
+  openModal('Create staff account', 'New department staff member', body, async () => {
+    const payload = {
+      first_name: document.getElementById('modal-staff-fname').value.trim(),
+      last_name: document.getElementById('modal-staff-lname').value.trim(),
+      email: document.getElementById('modal-staff-email').value.trim(),
+      username: document.getElementById('modal-staff-username').value.trim(),
+      password: document.getElementById('modal-staff-password').value,
+      department_id: document.getElementById('modal-staff-dept').value,
+    };
+    if (Object.values(payload).some(v => !v)) throw new Error('Please fill in all fields.');
+    await apiFetch('/users/', { method: 'POST', body: JSON.stringify(payload) });
+    closeModal();
+    showToast('Staff account created');
+    loadAdminUsers();
+  }, 'Create account');
+}
+
+function openEditStaffModal(id) {
+  const u = adminUsersCache.find(x => x.id === id);
+  if (!u) return;
+  const deptOptions = allDepartments.map(d => `<option value="${d.id}" ${d.id === u.department_id ? 'selected' : ''}>${escapeHtml(d.name)}</option>`).join('');
+  const body = `
+    <div class="form-row"><label class="form-label">Department</label><select class="form-select" id="modal-edit-dept"><option value="">Select department</option>${deptOptions}</select></div>
+    <div class="form-row"><label class="form-label">Status</label>
+      <select class="form-select" id="modal-edit-active">
+        <option value="true" ${u.is_active ? 'selected' : ''}>Active</option>
+        <option value="false" ${!u.is_active ? 'selected' : ''}>Inactive</option>
+      </select>
+    </div>
+  `;
+  openModal('Edit staff account', u.name, body, async () => {
+    const deptVal = document.getElementById('modal-edit-dept').value;
+    const payload = { is_active: document.getElementById('modal-edit-active').value === 'true' };
+    if (deptVal) payload.department_id = deptVal;
+    await apiFetch(`/users/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) });
+    closeModal();
+    showToast('Staff account updated');
+    loadAdminUsers();
+  }, 'Save changes');
+}
+
+function openCreateDepartmentModal() {
+  const body = `<div class="form-row"><label class="form-label">Department name</label><input class="form-input" id="modal-dept-name" placeholder="e.g. Security" /></div>`;
+  openModal('Add department', 'Create a new complaint-handling department', body, async () => {
+    const name = document.getElementById('modal-dept-name').value.trim();
+    if (!name) throw new Error('Please enter a department name.');
+    await apiFetch('/departments/', { method: 'POST', body: JSON.stringify({ name }) });
+    closeModal();
+    showToast('Department created');
+    await loadDepartments();
+    loadAdminDepartments();
+  }, 'Add department');
+}
+
+// ── Registration ──
+let regStep = 1;
+let pendingRegisteredUser = null;
+
+function goToAppAfterRegister() {
+  if (pendingRegisteredUser) enterApp(pendingRegisteredUser);
+}
+
+function resetReg() {
+  regStep = 1;
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('reg-panel-' + i).classList.toggle('active', i === 1);
+  }
+  updateDots(1);
+  ['reg-fname','reg-lname','reg-studentid','reg-acaddept','reg-email','reg-username','reg-password','reg-confirm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  ['reg-faculty','reg-level'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function updateDots(step) {
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById('dot-' + i);
+    dot.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+    dot.textContent = i < step ? '✓' : i;
+  }
+}
+
+function regNext(step) {
+  if (step === 1) {
+    const fname = document.getElementById('reg-fname').value.trim();
+    const lname = document.getElementById('reg-lname').value.trim();
+    const sid = document.getElementById('reg-studentid').value.trim();
+    const fac = document.getElementById('reg-faculty').value;
+    const dept = document.getElementById('reg-acaddept').value.trim();
+    const lvl = document.getElementById('reg-level').value;
+    if (!fname || !lname || !sid || !fac || !dept || !lvl) { showToast('Please fill in all fields'); return; }
+  }
+  if (step === 2) {
+    const email = document.getElementById('reg-email').value.trim();
+    const uname = document.getElementById('reg-username').value.trim();
+    const pass = document.getElementById('reg-password').value;
+    const conf = document.getElementById('reg-confirm').value;
+    if (!email || !uname || !pass || !conf) { showToast('Please fill in all fields'); return; }
+    if (pass.length < 8) { showToast('Password must be at least 8 characters'); return; }
+    if (pass !== conf) { showToast('Passwords do not match'); return; }
+    // Populate review
+    const fname = document.getElementById('reg-fname').value.trim();
+    const lname = document.getElementById('reg-lname').value.trim();
+    document.getElementById('review-name').textContent = fname + ' ' + lname;
+    document.getElementById('review-id').textContent = document.getElementById('reg-studentid').value.trim();
+    document.getElementById('review-faculty').textContent = document.getElementById('reg-faculty').value;
+    document.getElementById('review-level').textContent = document.getElementById('reg-level').value;
+    document.getElementById('review-email').textContent = email;
+    document.getElementById('review-username').textContent = uname;
+  }
+  document.getElementById('reg-panel-' + step).classList.remove('active');
+  document.getElementById('reg-panel-' + (step + 1)).classList.add('active');
+  regStep = step + 1;
+  updateDots(regStep);
+}
+
+function regBack(step) {
+  document.getElementById('reg-panel-' + step).classList.remove('active');
+  document.getElementById('reg-panel-' + (step - 1)).classList.add('active');
+  regStep = step - 1;
+  updateDots(regStep);
+}
+
+async function regSubmit() {
+  const payload = {
+    first_name: document.getElementById('reg-fname').value.trim(),
+    last_name: document.getElementById('reg-lname').value.trim(),
+    student_id: document.getElementById('reg-studentid').value.trim(),
+    faculty: document.getElementById('reg-faculty').value,
+    academic_department: document.getElementById('reg-acaddept').value.trim(),
+    level: document.getElementById('reg-level').value,
+    email: document.getElementById('reg-email').value.trim(),
+    username: document.getElementById('reg-username').value.trim(),
+    password: document.getElementById('reg-password').value,
+    password_confirm: document.getElementById('reg-confirm').value,
+  };
+
+  const submitBtn = document.querySelector('#reg-panel-3 .btn-primary');
+  if (submitBtn) submitBtn.disabled = true;
+
+  try {
+    const res = await fetch(API_BASE + '/auth/register/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.detail || firstErrorMessage(data.errors) || 'Could not create your account.');
+    }
+    setTokens(data.access, data.refresh);
+    pendingRegisteredUser = data.user;
+
+    document.getElementById('reg-panel-3').classList.remove('active');
+    document.getElementById('reg-panel-4').classList.add('active');
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.className = 'step-dot done';
+      dot.textContent = '✓';
+    }
+  } catch (err) {
+    showToast(err.message || 'Could not create your account.');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
+}
+
+function checkPassword(val) {
+  const bar = document.getElementById('strength-bar');
+  const label = document.getElementById('strength-label');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const colors = ['#f05252','#f5a623','#f5a623','#22c97e','#22c97e'];
+  const widths = ['0%','25%','50%','75%','100%'];
+  const labels = ['Too short','Weak','Fair','Strong','Very strong'];
+  bar.style.width = widths[score];
+  bar.style.background = colors[score];
+  label.innerHTML = `<i class="ti ti-lock"></i> ${labels[score]}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
